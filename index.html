@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#210f20">
+<title>A little something for you ❤️</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
+  :root { --pink:#f3a9c5; --rose:#e878a3; --cream:#fff5f7; --ink:#241522; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; color:var(--cream);
+    font-family:"DM Sans",sans-serif;
+    background:radial-gradient(ellipse at 50% 0%,#592b4b 0%,#2b172a 48%,#140e1b 100%);
+    overflow-x:hidden;
+  }
+  body::before {
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.25;
+    background-image:radial-gradient(#fff 1px,transparent 1px);
+    background-size:37px 37px;
+  }
+  .scene { display:none; min-height:100vh; width:100%; padding:28px 18px; position:relative; z-index:1;
+    align-items:center; justify-content:center; text-align:center; }
+  .scene.active { display:flex; animation:fadeIn .8s ease both; }
+  .panel { width:min(720px,100%); margin:auto; }
+  .eyebrow { color:#f5b9d0; text-transform:uppercase; letter-spacing:.24em; font-size:.72rem; }
+  h1,h2 { font-family:"Playfair Display",serif; font-weight:500; }
+  h1 { font-size:clamp(2.5rem,8vw,5rem); line-height:1.08; margin:18px 0; }
+  h2 { font-size:clamp(2rem,6vw,3.4rem); margin:12px 0 18px; }
+  p { line-height:1.7; color:#f7dfe9; }
+  .muted { color:#d8bdcb; }
+  .glow { text-shadow:0 0 28px #f18db6aa; }
+  .btn {
+    border:0; border-radius:999px; padding:14px 25px; margin:10px 6px;
+    font:600 1rem "DM Sans",sans-serif; cursor:pointer; transition:transform .2s,filter .2s;
+  }
+  .btn:hover { transform:translateY(-2px); filter:brightness(1.08); }
+  .primary { color:#32192b; background:linear-gradient(135deg,#ffd5e4,#ee8fb3); box-shadow:0 10px 35px #e878a344; }
+  .secondary { color:var(--cream); background:#ffffff15; border:1px solid #ffffff35; }
+  .loader-heart { font-size:3.5rem; display:inline-block; animation:heartbeat 1.2s infinite; }
+  .character-img {
+    width:min(230px,58vw); height:280px; object-fit:cover; object-position:center;
+    border-radius:48% 48% 22px 22px; border:2px solid #f6bad1aa;
+    box-shadow:0 15px 55px #0007; margin:18px auto 22px; display:block;
+  }
+  .quote { font-family:"Playfair Display",serif; font-size:clamp(1.25rem,4vw,1.8rem);
+    line-height:1.5; max-width:650px; margin:22px auto; color:#fff1f6; }
+  .speaker { color:var(--pink); letter-spacing:.15em; text-transform:uppercase; font-size:.75rem; }
+  .audio-status { min-height:24px; color:#e9c4d5; font-size:.88rem; }
+  .math-card,.calendar-card,.video-card,.question-card {
+    background:#ffffff0d; border:1px solid #ffffff25; border-radius:26px;
+    padding:clamp(22px,5vw,38px); box-shadow:0 20px 70px #0003; backdrop-filter:blur(12px);
+  }
+  .equation { font-family:"Playfair Display",serif; font-size:clamp(2.5rem,9vw,5rem); margin:18px 0; }
+  .answer-input {
+    width:120px; text-align:center; font-size:1.5rem; padding:12px;
+    color:#fff; background:#ffffff12; border:1px solid #f3a9c5aa; border-radius:14px; outline:none;
+  }
+  .error { color:#ffb4c5; min-height:24px; }
+  .calendar { width:min(390px,100%); margin:22px auto 8px; }
+  .calendar-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .calendar-head strong { font-family:"Playfair Display",serif; font-size:1.55rem; }
+  .calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:7px; }
+  .day-name { color:#e9b6ca; font-size:.76rem; padding:8px 0; }
+  .day { aspect-ratio:1; display:grid; place-items:center; border-radius:50%; color:#f8eaf0; position:relative; }
+  .day.marked { background:linear-gradient(135deg,#ffd4e3,#e878a3); color:#3b1830; font-weight:700;
+    box-shadow:0 0 25px #ed8bb5aa; }
+  .day.marked::after { content:"♥"; position:absolute; font-size:.65rem; bottom:-5px; right:0; color:#ffd8e7; }
+  .calendar-note { color:#f6b8d0; font-family:"Playfair Display",serif; font-style:italic; }
+  .video-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .video-frame iframe {
+    width: 100%;
+    height: 100%;
+  }
+  .video-hint { font-size:.85rem; color:#e5c9d5; }
+  .question-card { max-width:650px; margin:auto; }
+  .button-zone { position:relative; min-height:100px; display:flex; justify-content:center; align-items:center; gap:16px; flex-wrap:wrap; }
+  #noBtn { position:relative; }
+  .tiny-note { font-size:.8rem; color:#d8bdcb; margin-top:18px; }
+  .hidden { display:none !important; }
+  .hearts { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .heart { position:absolute; bottom:-40px; color:#f6a9c8; opacity:.35; animation:floatUp linear forwards; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1;transform:none} }
+  @keyframes heartbeat { 0%,100%{transform:scale(1)} 15%{transform:scale(1.18)} 30%{transform:scale(1)} 45%{transform:scale(1.1)} }
+  @keyframes floatUp { to{transform:translateY(-110vh) rotate(25deg);opacity:0} }
+  @media(max-width:480px) { .character-img{height:245px} .scene{padding:22px 14px} }
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+
+<!-- SCENE 1: OPENING -->
+<section class="scene active" id="opening">
+  <div class="panel">
+    <div class="loader-heart">♥</div>
+    <p class="eyebrow">Welcome, meri jaan</p>
+    <h1 class="glow">There's something for you...<br><i>my babygirl.</i></h1>
+    <p class="muted">Something which I made for my favorite person.</p>
+    <button class="btn primary" id="beginBtn">Open it ❤️</button>
+  </div>
+</section>
+
+<!-- SCENE 2: HAZAL -->
+<section class="scene" id="hazalScene">
+  <div class="panel">
+    <p class="speaker">Hazal</p>
+    <img class="character-img" src="hazal.png" alt="Hazal" onerror="this.alt='Add your Hazal image as hazal.jpg'; this.style.objectFit='contain';">
+    <div class="quote">“The only face I ever dreamed of seeing was yours Ali, being without you is where my real darkness lies.”</div>
+    <p class="audio-status" id="hazalStatus">Listen closely...</p>
+    <audio id="hazalAudio" src="hazalaudio.mp3" preload="auto"></audio>
+    <button class="btn primary hidden" id="hazalNext">Continue</button>
+    <button class="btn secondary" id="hazalReplay">Replay audio</button>
+  </div>
+</section>
+
+<!-- SCENE 3: ALI -->
+<section class="scene" id="aliScene">
+  <div class="panel">
+    <p class="speaker">Ali</p>
+    <img class="character-img" src="ali.png" alt="Ali" onerror="this.alt='Add your Ali image as ali.jpg'; this.style.objectFit='contain';">
+    <div class="quote">“You are the air I breathe”</div>
+    <p class="audio-status" id="aliStatus">A promise...</p>
+    <audio id="aliAudio" src="aliaudio.mp3" preload="auto"></audio>
+    <button class="btn primary hidden" id="aliNext">Continue</button>
+    <button class="btn secondary" id="aliReplay">Replay audio</button>
+  </div>
+</section>
+
+<!-- SCENE 4: THE MATH -->
+<section class="scene" id="mathScene">
+  <div class="panel math-card">
+    <p class="eyebrow">A little question</p>
+    <h2>Can i trouble you with litle math?</h2>
+    <div class="equation">14 + 12 = ?</div>
+    <p>Enter the answer to see why this day means something.</p>
+    <form id="mathForm">
+      <input class="answer-input" id="answer" type="number" inputmode="numeric" placeholder="?" aria-label="Your answer" required>
+      <div><button class="btn primary" type="submit">Unlock the date</button></div>
+    </form>
+    <p class="error" id="mathError" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- SCENE 5: CALENDAR -->
+<section class="scene" id="calendarScene">
+  <div class="panel calendar-card">
+    <p class="eyebrow">The day we chose</p>
+    <h2>14 December 2026</h2>
+    <div class="calendar">
+      <div class="calendar-head"><span>♡</span><strong>December 2026</strong><span>♡</span></div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+    <p class="calendar-note">14 + 12 = 26</p>
+    <p>And on this day, we'll have known each other for two whole weeks. ❤️</p>
+    <button class="btn primary" id="calendarNext">There's one more thing...</button>
+  </div>
+</section>
+
+<!-- SCENE 6: YOUR VIDEO -->
+<section class="scene" id="videoScene">
+  <div class="panel video-card">
+    <p class="eyebrow">I wanna say something to you</p>
+    <h2>Just listen for a little while...</h2>
+    <div id="proposalVideo" class="video-frame"></div>
+    <p class="video-hint" id="videoHint">Your message will play here. Stay till the end. ❤️</p>
+  </div>
+</section>
+
+<!-- SCENE 7: THE QUESTION -->
+<section class="scene" id="questionScene">
+  <div class="panel question-card">
+    <div class="loader-heart">💗</div>
+    <p class="eyebrow">Aapka saath doge meri jaan...</p>
+    <h1 class="glow">Will you be my girlfriend?</h1>
+    <p class="muted">I wanna call you mine..... hehe</p>
+    <div class="button-zone" id="buttonZone">
+      <button class="btn primary" id="yesBtn">YES! ❤️</button>
+      <button class="btn secondary" id="noBtn">No 🙈</button>
+    </div>
+    <p class="tiny-note">P.S. One of these buttons is feeling a little shy.</p>
+  </div>
+</section>
+
+<!-- SCENE 8: YES -->
+<section class="scene" id="yesScene">
+  <div class="panel">
+    <div class="loader-heart">💖</div>
+    <p class="eyebrow">14 · 12 · 26</p>
+    <h1 class="glow">You are now mine Maryam Ganie ❤️</h1>
+    <p>Here's to the beginning of something beautiful - Us.</p>
+    <p class="calendar-note">Happy us day, my love. ♡</p>
+  </div>
+</section>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const scenes = ["opening","hazalScene","aliScene","mathScene","calendarScene","videoScene","questionScene","yesScene"];
+  function showScene(id) {
+    scenes.forEach(scene => $(scene).classList.toggle("active", scene === id));
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  // Gentle floating hearts
+  function makeHeart() {
+    const heart = document.createElement("span");
+    heart.className = "heart";
+    heart.textContent = Math.random() > .5 ? "♥" : "♡";
+    heart.style.left = Math.random()*100 + "vw";
+    heart.style.fontSize = (12 + Math.random()*22) + "px";
+    heart.style.animationDuration = (9 + Math.random()*8) + "s";
+    $("hearts").appendChild(heart);
+    setTimeout(() => heart.remove(), 18000);
+  }
+  setInterval(makeHeart, 850);
+
+  // Audio scenes: subtitles stay visible for the complete spoken line.
+  function playCharacterAudio(audioId, statusId, nextId) {
+    const audio = $(audioId);
+    const status = $(statusId);
+    const next = $(nextId);
+    next.classList.add("hidden");
+    status.textContent = "♪ Playing...";
+    audio.currentTime = 0;
+    const playPromise = audio.play();
+    if (playPromise) {
+      playPromise.then(() => {}).catch(() => {
+        status.textContent = "Tap Replay audio to hear the voice.";
+        next.classList.remove("hidden");
+      });
+    }
+    audio.onended = () => {
+      status.textContent = "♡";
+      next.classList.remove("hidden");
+    };
+    audio.onerror = () => {
+      status.textContent = "Audio file not found. Check the filename, then tap Continue.";
+      next.classList.remove("hidden");
+    };
+  }
+
+  $("beginBtn").addEventListener("click", () => {
+    showScene("hazalScene");
+    playCharacterAudio("hazalAudio","hazalStatus","hazalNext");
+  });
+  $("hazalReplay").addEventListener("click", () => playCharacterAudio("hazalAudio","hazalStatus","hazalNext"));
+  $("hazalNext").addEventListener("click", () => {
+    showScene("aliScene");
+    playCharacterAudio("aliAudio","aliStatus","aliNext");
+  });
+  $("aliReplay").addEventListener("click", () => playCharacterAudio("aliAudio","aliStatus","aliNext"));
+  $("aliNext").addEventListener("click", () => showScene("mathScene"));
+
+  // Math answer
+  $("mathForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if ($("answer").value.trim() === "26") {
+      $("mathError").textContent = "";
+      buildCalendar();
+      showScene("calendarScene");
+    } else {
+      $("mathError").textContent = "Hmm... try adding 14 and 12 again. ♡";
+    }
+  });
+
+  // Calendar for December 2026 (14 December 2026 is a Monday)
+  function buildCalendar() {
+    const grid = $("calendarGrid");
+    grid.innerHTML = "";
+    ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(name => {
+      const el = document.createElement("div");
+      el.className = "day-name"; el.textContent = name; grid.appendChild(el);
+    });
+    // Monday-first calendar. Dec 1, 2026 is Tuesday, so one leading blank.
+    grid.appendChild(document.createElement("div"));
+    for (let day=1; day<=31; day++) {
+      const el = document.createElement("div");
+      el.className = "day" + (day===14 ? " marked" : "");
+      el.textContent = day;
+      if (day===14) el.setAttribute("aria-label","14 December 2026, selected");
+      grid.appendChild(el);
+    }
+  }
+  $("calendarNext").addEventListener("click", () => showScene("videoScene"));
+
+ 
+// YouTube video: embedded playback; move to the question when the video ends.
+  let video;
+
+  window.onYouTubeIframeAPIReady = function () {
+    video = new YT.Player("proposalVideo", {
+      width: "100%",
+      height: "100%",
+      videoId: "Ns6qIU0byzg",
+      playerVars: {
+        controls: 1,
+        playsinline: 1,
+        rel: 0
+      },
+      events: {
+        onStateChange: function (event) {
+          if (event.data === YT.PlayerState.PLAYING) {
+            $("videoHint").textContent = "❤️";
+          }
+
+          if (event.data === YT.PlayerState.ENDED) {
+            showScene("questionScene");
+          }
+        },
+        onError: function () {
+          $("videoHint").textContent =
+            "The video couldn't load. Please try again. ❤️";
+        }
+      }
+    });
+  };
+
+  // The "No" button dodges pointer/touch approaches.
+  const noBtn = $("noBtn");
+  const zone = $("buttonZone");
+  function dodgeNoButton() {
+    const zoneRect = zone.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+    const maxX = Math.max(0, zoneRect.width - btnRect.width);
+    const maxY = 70;
+    const x = Math.random() * maxX - maxX/2;
+    const y = (Math.random() * maxY) - maxY/2;
+    noBtn.style.position = "relative";
+    noBtn.style.transform = `translate(${x}px, ${y}px)`;
+  }
+  noBtn.addEventListener("pointerenter", dodgeNoButton);
+  noBtn.addEventListener("touchstart", (event) => {
+    event.preventDefault();
+    dodgeNoButton();
+  }, {passive:false});
+  noBtn.addEventListener("click", (event) => {
+    event.preventDefault();
+    dodgeNoButton();
+  });
+  $("yesBtn").addEventListener("click", () => showScene("yesScene"));
+</script>
+</body>
+</html>
